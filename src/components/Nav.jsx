@@ -1,10 +1,17 @@
 import { assets } from "../assets/assets";
 import { NavLink } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
+import { AppContext } from "../context/AppContext";
+import profilePic from "../assets/profile_pic.png";
 
 const Nav = () => {
+  const { token, setToken, userData } = useContext(AppContext);
   const [showMenu, setShowMenu] = useState(false);
-  const [token, setToken] = useState(true);
+
+  const logout = () => {
+    setToken(false);
+    localStorage.removeItem("token");
+  };
 
   const navItems = [
     { name: "Bosh sahifa", path: "/" },
@@ -30,7 +37,7 @@ const Nav = () => {
             alt="logo orzu stoma"
           />
         </NavLink>
-        <ul className="hidden md:flex items-start gap-10 font-medium">
+        <ul className="hidden lg:flex items-center gap-6 font-medium">
           {navItems.map((item) => (
             <li key={item.path}>
               <NavLink
@@ -57,9 +64,18 @@ const Nav = () => {
                 aria-expanded="false"
               >
                 <img
-                  src={assets.profile_pic}
+                  src={
+                    userData?.image
+                      ? String(userData.image).startsWith("blob:")
+                        ? userData.image
+                        : `${import.meta.env.VITE_BACKEND_URL}${userData.image}`
+                      : profilePic
+                  }
                   alt="profile"
                   className="w-8 h-8 rounded-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.src = profilePic;
+                  }}
                 />
               </button>
               <ul className="absolute top-10 right-0 w-44 bg-white border border-gray-300 rounded-md shadow-md py-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -73,9 +89,14 @@ const Nav = () => {
                     Uchrashuvlarim
                   </li>
                 </NavLink>
+                <NavLink to="/my-treatments">
+                  <li className="px-3 py-2 hover:bg-gray-100">
+                    Davolash tarixi
+                  </li>
+                </NavLink>
                 <li
                   className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
-                  onClick={() => setToken(false)}
+                  onClick={logout}
                 >
                   Tizimdan(Profildan) chiqish
                 </li>
@@ -174,8 +195,17 @@ const Nav = () => {
                     <div className="flex items-center gap-3 px-2">
                       <img
                         className="w-12 h-12 rounded-full object-cover"
-                        src={assets.profile_pic}
+                        src={
+                          userData?.image
+                            ? String(userData.image).startsWith("blob:")
+                              ? userData.image
+                              : `${import.meta.env.VITE_BACKEND_URL}${userData.image}`
+                            : profilePic
+                        }
                         alt="profile"
+                        onError={(e) => {
+                          e.currentTarget.src = profilePic;
+                        }}
                       />
                     </div>
                     <NavLink
@@ -192,9 +222,17 @@ const Nav = () => {
                     >
                       Uchrashuvlarim
                     </NavLink>
+                    <NavLink
+                      to="/my-treatments"
+                      onClick={() => setShowMenu(false)}
+                      className="block px-4 py-2 hover:bg-gray-100 rounded-md"
+                    >
+                      Davolash tarixi
+                    </NavLink>
+
                     <button
                       onClick={() => {
-                        setToken(false);
+                        logout();
                         setShowMenu(false);
                       }}
                       className="w-full text-left px-4 py-2 hover:bg-gray-100 rounded-md"

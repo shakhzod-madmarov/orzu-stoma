@@ -20,7 +20,7 @@ const normalize = (s = "") => s.toString().trim().toLowerCase();
 const Dentists = () => {
   const { speciality: specialityParam } = useParams();
   const navigate = useNavigate();
-  const { dentists } = useContext(AppContext);
+  const { dentists, backendUrl } = useContext(AppContext);
 
   const decodedParam = specialityParam
     ? decodeURIComponent(specialityParam)
@@ -32,81 +32,68 @@ const Dentists = () => {
   useEffect(() => {
     const param = specialityParam ? decodeURIComponent(specialityParam) : "";
     setSelectedSpeciality(param);
+
     if (param) {
       if (normalize(param) === normalize("Ayol Stomatolog")) {
         setFilteredDentists(
-          (dentists || []).filter((d) => d.gender === "female")
+          (dentists || []).filter((d) => d.gender === "female"),
         );
       } else {
         setFilteredDentists(
-          (dentists || []).filter(
-            (d) => d.speciality && normalize(d.speciality) === normalize(param)
-          )
+          (dentists || []).filter((d) => {
+            if (!d.speciality) return false;
+            const specs = Array.isArray(d.speciality)
+              ? d.speciality
+              : [d.speciality];
+            const paramNorm = normalize(param);
+            return specs.some(
+              (spec) =>
+                normalize(spec).includes(paramNorm) ||
+                paramNorm.includes(normalize(spec)),
+            );
+          }),
         );
       }
     } else {
       setFilteredDentists(dentists || []);
     }
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [specialityParam, dentists]);
 
   const navigateToSpeciality = (spec) => {
-    if (!spec) {
-      navigate("/dentists");
-    } else {
-      navigate(`/dentists/${encodeURIComponent(spec)}`);
-    }
+    if (!spec) navigate("/dentists");
+    else navigate(`/dentists/${encodeURIComponent(spec)}`);
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 my-10">
-      <header className="mb-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-10">
+      <header className="mb-6 text-center">
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary">
           {selectedSpeciality
-            ? `${selectedSpeciality} yonilishi uchun Stomatologlar`
+            ? `${selectedSpeciality} yo‘nalishi uchun Stomatologlar`
             : "Hamma Stomatologlar"}
         </h1>
-        <p className="text-gray-500 text-sm sm:text-base mt-2">
-          Bizning tajribali stomatologlarimiz bilan tanishing va
-          uchrashuvingizni osongina rejalashtiring.
-        </p>
       </header>
-      <div className="flex flex-col md:flex-row gap-6 md:gap-8">
-        <div className="md:hidden">
-          <label htmlFor="spec-select" className="sr-only">
-            Mutaxassislik bo'yicha filtrlash
-          </label>
-          <select
-            id="spec-select"
-            value={selectedSpeciality}
-            onChange={(e) => navigateToSpeciality(e.target.value)}
-            className="w-full bg-white border border-gray-200 rounded-md p-2 text-sm"
-          >
-            <option value="">Hamma Stomatologlar</option>
-            {specialityList.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </div>
-        <aside className="hidden md:block md:w-1/4">
-          <div className="bg-white p-4 rounded-lg shadow-sm md:sticky md:top-20">
+      <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
+        <aside className="w-full lg:w-1/4">
+          <div className="bg-white p-4 rounded-lg shadow-sm lg:sticky lg:top-20 max-h-[400px] lg:max-h-none overflow-y-auto">
             <h2 className="font-semibold mb-4 text-lg">Mutaxassisliklar</h2>
             <ul className="space-y-2">
               <li
+                onClick={() => navigateToSpeciality("")}
                 className={`cursor-pointer px-3 py-2 rounded-md transition text-sm ${
                   !selectedSpeciality
                     ? "bg-thirdary text-white font-semibold"
                     : "text-gray-700 hover:bg-gray-100"
                 }`}
-                onClick={() => navigateToSpeciality("")}
               >
                 Hamma Stomatologlar
               </li>
               {specialityList.map((spec) => {
                 const active =
                   normalize(selectedSpeciality) === normalize(spec);
+
                 return (
                   <li
                     key={spec}
@@ -124,48 +111,35 @@ const Dentists = () => {
             </ul>
           </div>
         </aside>
-        <main className="md:w-3/4">
+        <main className="w-full lg:w-3/4">
           {filteredDentists.length === 0 ? (
             <div className="py-10 text-center">
               <p className="text-gray-500">
-                Bu mutaxassislik bo'yicha stomatologlar topilmadi.
+                Bu mutaxassislik bo‘yicha stomatologlar topilmadi.
               </p>
             </div>
           ) : (
-            <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredDentists.map((dentist) => (
                 <li
                   key={dentist._id}
-                  className="bg-white rounded-lg shadow-md p-4 flex flex-col items-center text-center hover:shadow-xl transition w-full h-[28rem] sm:h-[30rem] md:h-[32rem] lg:h-[34rem] flex-shrink-0"
+                  className="bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden text-center flex flex-col items-center p-6"
                 >
-                  <div className="w-full flex flex-col items-center">
-                    <div className="w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full overflow-hidden mb-4">
-                      <img
-                        src={dentist.image}
-                        alt={dentist.name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="px-2 flex-1 flex flex-col items-center">
-                      <h3 className="font-semibold text-lg sm:text-xl mb-1">
-                        {dentist.name}
-                      </h3>
-                      <p className="text-gray-500 text-sm sm:text-base mb-3">
-                        {dentist.speciality}
-                      </p>
-                      {dentist.description && (
-                        <p className="text-gray-600 text-sm mb-3 line-clamp-4">
-                          {dentist.description}
-                        </p>
-                      )}
-                    </div>
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden mb-4 border-4 border-primary/10">
+                    <img
+                      src={backendUrl + dentist.image}
+                      alt={dentist.name}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
+
+                  <h3 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4">
+                    {dentist.name}
+                  </h3>
+
                   <Link
                     to={`/appointment/${dentist._id}`}
-                    className="mt-auto w-full bg-primary text-white px-4 py-3 rounded-md hover:bg-secondary transition text-center font-medium"
-                    onClick={() =>
-                      window.scrollTo({ top: 0, behavior: "smooth" })
-                    }
+                    className="mt-auto w-full bg-primary text-white px-4 py-2.5 rounded-lg hover:bg-secondary transition font-medium"
                   >
                     Uchrashuv Belgilash
                   </Link>

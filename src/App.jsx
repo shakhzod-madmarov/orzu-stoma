@@ -10,13 +10,18 @@ import MyProfile from "./pages/MyProfile";
 import Appointment from "./pages/Appointment";
 import Footer from "./components/Footer";
 import Nav from "./components/Nav";
+import MyTreatments from "./pages/MyTreatments";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 const App = () => {
   return (
     <div className="flex flex-col min-h-screen">
+      <ToastContainer />
       <div className="mx-4 sm:mx-[10%]">
         <Nav />
       </div>
@@ -31,6 +36,7 @@ const App = () => {
           <Route path="/login" element={<Login />} />
           <Route path="/myprofile" element={<MyProfile />} />
           <Route path="/appointment/:dentistId" element={<Appointment />} />
+          <Route path="/my-treatments" element={<MyTreatments />} />
         </Routes>
       </div>
       <Footer />
